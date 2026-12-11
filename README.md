@@ -22,8 +22,8 @@ Part of the Johnson Publishing Company Archive (JPCA) digitization initiative—
 - [Requirements](#requirements)
 - [Installation](#installation)
   - [Step 1: Install Homebrew](#step-1-install-homebrew-if-not-already-installed)
-  - [Step 2: Install Python 3](#step-2-install-python-3-if-not-already-installed)
-  - [Step 3: Set Up a Virtual Environment](#step-3-set-up-a-python-virtual-environment-recommended)
+  - [Step 2: Install Python](#step-2-install-python)
+  - [Step 3: Create the JPC_AV Environment](#step-3-create-the-jpc_av-environment)
   - [Step 4: Clone the Repository](#step-4-clone-the-repository)
   - [Step 5: Install Required Tools](#step-5-install-required-tools)
   - [Step 6: Verify Setup](#step-6-verify-everything-is-ready)
@@ -127,6 +127,13 @@ This toolkit provides a two-stage workflow for optical disc digitization:
 
 ## Installation
 
+> **Once per Mac:** Steps 1–6 below.
+>
+> **Each new Terminal window:** activate the shared environment before running a script:
+> ```bash
+> source ~/JPC_AV/bin/activate
+> ```
+
 ### Step 1: Install Homebrew (if not already installed)
 
 Homebrew is a package manager for macOS that makes installing software easy.
@@ -153,99 +160,62 @@ Follow the prompts. The installation will:
 
 You may be prompted for your password multiple times during installation. When complete, close and reopen Terminal (or open a new Terminal tab) for the changes to take effect.
 
-### Step 2: Install Python 3 (if not already installed)
+### Step 2: Install Python
 
-**First, check if Python 3 is already installed:**
-```bash
-python3 --version
-```
+**Already have `~/JPC_AV`?** Run `source ~/JPC_AV/bin/activate` in this Terminal, then continue at Step 4.
 
-If you see `Python 3.9.x` or higher, skip to Step 3.
-
-If you see `command not found` or a version older than 3.9, install Python:
+The optical scripts need Python 3.9 or newer. For a new shared `JPC_AV` environment, the recommended version is Python 3.14. Install it with Homebrew:
 
 ```bash
-brew install python
+brew install python@3.14
 ```
-
-> **How does this work?** Running `brew install python` automatically installs the latest stable version of Python 3 that Homebrew supports. It will always install a recent, maintained version.
 
 Verify the installation:
 
 ```bash
-python3 --version
+python3.14 --version
 ```
 
-You should see `Python 3.9.x` or higher.
+You should see `Python 3.14.x`.
 
-### Step 3: Set Up a Python Virtual Environment (Recommended)
+### Step 3: Create the JPC_AV Environment
 
-A virtual environment keeps this project's dependencies isolated from other Python projects.
+`~/JPC_AV` is one Python environment that you can reuse for all the JPC repos. Create it once:
 
 ```bash
-# Navigate to your home directory
-cd ~
-
-# Create a virtual environment named 'venv'
-python3 -m venv venv
+python3.14 -m venv ~/JPC_AV
 ```
 
-**Understanding the command `python3 -m venv venv`:**
+If `~/JPC_AV` already exists, skip this. Older environments that still work don't need to be renamed or deleted.
 
 | Part | Meaning |
 |------|---------|
-| `python3` | Calls the Python 3 interpreter on macOS |
-| `-m` | Flag that tells Python to run a module as a script |
-| `venv` (first) | The name of Python's built-in virtual environment module |
-| `venv` (second) | The name you're giving to your virtual environment folder (can be anything) |
+| `python3.14` | The Python installed in Step 2 |
+| `-m venv` | Runs Python's built-in virtual environment module |
+| `~/JPC_AV` | The environment's folder, in your home directory |
 
-**What just happened?** Running this command creates a new folder called `venv` inside your home directory. This folder contains:
+This creates:
 
 ```
 ~/
 ├── Documents/
 ├── Downloads/
-└── venv/                  ← Created by the command above
+└── JPC_AV/                ← Created by the command above
     ├── bin/               ← Contains activation scripts and Python executables
     │   ├── activate       ← The script you'll run to "turn on" the environment
-    │   ├── python         ← A copy of Python for this environment
+    │   ├── python         ← The Python for this environment
     │   └── pip            ← Package installer for this environment
     ├── lib/               ← Where installed packages (like isolyzer) will live
     └── include/           ← Header files (you can ignore this)
 ```
 
-**Activating the virtual environment:**
+**Each new Terminal window, activate it:**
 
 ```bash
-# Activate the virtual environment
-source ~/venv/bin/activate
+source ~/JPC_AV/bin/activate
 ```
 
-This command runs the `activate` script located inside the `venv/bin/` folder that was just created. The `source` command tells your terminal to run the script in the current session (rather than in a separate process).
-
-> **Note:** When the virtual environment is active, you'll see `(venv)` at the beginning of your terminal prompt.
->
-> To deactivate later, simply type: `deactivate`
-
-> **Customizing the environment name:** You can name your virtual environment anything you like. Just replace the second `venv` with your preferred name:
-> ```bash
-> # Create with a custom name (from your home directory)
-> python3 -m venv JPCA-AV
-> ```
-> This creates a folder called `JPCA-AV` instead of `venv` in your home directory.
-> 
-> When activating, use the full path:
-> ```bash
-> # Activate using full path (works from anywhere)
-> source ~/JPCA-AV/bin/activate
-> ```
-> Your prompt will then show `(JPCA-AV)` instead of `(venv)`.
-
-> **Tip:** You can add an alias to your shell profile (`~/.zshrc` on modern macOS) to make activation easier:
-> ```bash
-> alias jpca="source ~/JPCA-AV/bin/activate"
-> ```
-> Then simply type `jpca` to activate the environment from anywhere.
+`source` runs the `activate` script in the current Terminal window, so it lasts until you close that window. Your prompt then starts with `(JPC_AV)`. To turn it off, type `deactivate`.
 
 ### Step 4: Clone the Repository
 
@@ -272,7 +242,7 @@ cd optical_disc_jpc_av
 
 ### Step 5: Install Required Tools
 
-With your virtual environment activated, install the additional tools:
+Install the additional tools:
 
 **Install tree** (using Homebrew):
 ```bash
@@ -286,16 +256,18 @@ brew install ffmpeg
 ```
 `ffmpeg` is required for `makeiso-video.py` to convert VIDEO_TS content to MP4.
 
-**Install isolyzer** (using pip):
+**Install isolyzer** (using pip, with `JPC_AV` active):
 ```bash
-pip install isolyzer
+python -m pip install isolyzer
 ```
 
-> **What is pip?** `pip` is Python's package installer—it downloads and installs Python libraries from the internet. It was automatically installed when you installed Python 3 in Step 2. When your virtual environment is active, `pip install` puts packages into your `venv/lib/` folder, keeping them isolated from other projects.
+> **What is pip?** `pip` is Python's package installer—it downloads and installs Python libraries from the internet. It comes with the environment. `python -m pip` uses the pip of the active environment, so isolyzer goes into `~/JPC_AV/lib/` and not into another Python.
 
 > **Note:** `isolyzer` is optional but recommended. It validates the structure of the created ISO file. `makeiso.py` will work without it, but ISO structural validation will be skipped.
 
 ### Step 6: Verify Everything is Ready
+
+With `JPC_AV` active:
 
 ```bash
 # Check Python
@@ -324,9 +296,9 @@ The script reads directly from the raw device (bypassing filesystem caching) and
 ### Quick Start
 
 1. Insert an optical disc
-2. Activate your virtual environment:
+2. Activate the `JPC_AV` environment (each new Terminal window):
    ```bash
-   source ~/venv/bin/activate
+   source ~/JPC_AV/bin/activate
    ```
 3. Navigate to the project folder:
    ```bash
@@ -575,9 +547,9 @@ Converts DVD-Video content from ISO preservation files to MP4 access copies. Des
 
 ### Quick Start
 
-1. Activate your virtual environment:
+1. Activate the `JPC_AV` environment (each new Terminal window):
    ```bash
-   source ~/venv/bin/activate
+   source ~/JPC_AV/bin/activate
    ```
 2. Navigate to the project folder:
    ```bash
@@ -986,9 +958,9 @@ sudo python3 makeiso.py
 
 #### "isolyzer not found"
 
-Install isolyzer for ISO structural analysis:
+Install isolyzer for ISO structural analysis, with `JPC_AV` active:
 ```bash
-pip install isolyzer
+python -m pip install isolyzer
 ```
 The script will still work without it, but structural validation will be skipped.
 
